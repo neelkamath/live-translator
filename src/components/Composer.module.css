@@ -1,0 +1,35 @@
+.composer {
+  padding: 14px 16px calc(22px + var(--safe-bottom));
+  background: var(--surface);
+}
+
+.text {
+  padding: 12px 14px;
+  border: 2px solid var(--side-bg);
+  border-radius: 16px;
+  font-size: 17px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.send,
+.cancel {
+  flex: 1;
+  min-height: 48px;
+  font-size: 17px;
+}
+
+.send {
+  border-radius: 14px;
+  background: var(--side-bg);
+  color: var(--side-ink);
+  font-weight: 700;
+}
+
+.cancel {
+  font-weight: 600;
+}

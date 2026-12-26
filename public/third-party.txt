@@ -1,0 +1,6 @@
+This site includes the Bergamot translation engine and Mozilla's translation models, both
+under the Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/).
+
+Engine: https://github.com/mozilla/translations
+Loader: https://github.com/mozilla-firefox/firefox/tree/main/toolkit/components/translations/bergamot-translator
+Models: https://github.com/mozilla/firefox-translations-models

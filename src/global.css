@@ -1,0 +1,82 @@
+:root {
+  --ink: #171a2b;
+  --ink-muted: #555b73;
+  --surface: #ffffff;
+  --thread: #f1f3f8;
+  --backdrop: #dde1ec;
+  --selected: #e6e9fa;
+  --scrim: rgba(23, 26, 43, 0.5);
+  --stop: #b3231b;
+  --focus: #7a8bff;
+
+  --yellow: #ffd15c;
+  --yellow-ink: #2b1f00;
+  --blue: #2a3fbf;
+  --blue-ink: #ffffff;
+
+  /* See fitToKeyboard.ts, which changes these two while a keyboard is open. */
+  --height: 100dvh;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+/* Each speaker's colors, for anything inside an element that names its side. */
+[data-side='left'] {
+  --side-bg: var(--yellow);
+  --side-ink: var(--yellow-ink);
+  --side-rule: rgba(43, 31, 0, 0.28);
+}
+
+[data-side='right'] {
+  --side-bg: var(--blue);
+  --side-ink: var(--blue-ink);
+  --side-rule: rgba(255, 255, 255, 0.4);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--backdrop);
+  color: var(--ink);
+  font-family: Figtree, system-ui, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans JP', sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+h2 {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Every button starts as a plain text button with a full-size touch target. */
+button {
+  min-height: 44px;
+  padding: 1px 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.35;
+  resize: none;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

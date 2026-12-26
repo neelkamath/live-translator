@@ -1,0 +1,38 @@
+/* Takes the place of a message's bubble, so it keeps the bubble's shape. */
+.form {
+  width: min(304px, 100%);
+  padding: 12px 16px;
+  border-radius: var(--tail);
+  background: var(--side-bg);
+  color: var(--side-ink);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.text {
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.save,
+.cancel {
+  flex: 1;
+  font-size: 16px;
+}
+
+.save {
+  border-radius: 12px;
+  background: var(--side-ink);
+  color: var(--side-bg);
+  font-weight: 700;
+}
+
+.cancel {
+  font-weight: 600;
+}

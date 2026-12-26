@@ -1,0 +1,60 @@
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  gap: 8px;
+  padding: 14px 16px calc(18px + var(--safe-bottom));
+  background: var(--surface);
+}
+
+.speaker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.talk,
+.toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  font-weight: 700;
+}
+
+.talk {
+  gap: 4px;
+  min-height: 76px;
+  padding: 8px;
+  background: var(--side-bg);
+  color: var(--side-ink);
+  font-size: 15px;
+}
+
+.talk[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 7px var(--side-bg);
+}
+
+.type {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.toggle {
+  height: 76px;
+  padding: 4px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.toggle[aria-pressed='true'] {
+  background: var(--stop);
+}
+
+.toggleIcon {
+  margin-bottom: 3px;
+}

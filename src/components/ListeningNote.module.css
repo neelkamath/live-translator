@@ -1,0 +1,14 @@
+.note {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.right {
+  text-align: end;
+}
