@@ -43,6 +43,24 @@
   font-style: italic;
 }
 
+.back {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--side-rule);
+}
+
+.back > .translation,
+.back > .note {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.backLabel {
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .failed {
   display: flex;
   flex-wrap: wrap;
@@ -63,6 +81,7 @@
 
 .status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   min-height: 44px;
   padding: 0 6px;
@@ -70,8 +89,14 @@
   font-size: 14px;
 }
 
+/* Where it takes two lines, both stay on the speaker's side. */
+.row[data-side='right'] .status {
+  justify-content: right;
+}
+
 .edit,
-.switchSide {
+.switchSide,
+.check {
   color: var(--ink);
   font-weight: 700;
   text-decoration: underline;
@@ -84,4 +109,8 @@
 
 .switchSide {
   padding: 0 6px;
+}
+
+.check {
+  padding: 0 10px;
 }

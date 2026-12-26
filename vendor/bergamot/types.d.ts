@@ -46,7 +46,7 @@ export interface Bergamot {
     to: string,
     config: string,
     model: AlignedMemory,
-    shortlist: AlignedMemory,
+    shortlist: AlignedMemory | null,
     vocabs: Vector<AlignedMemory>,
     qualityModel: null,
   ) => TranslationModel;

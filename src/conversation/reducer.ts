@@ -52,6 +52,7 @@ export type Action =
   | { type: 'startNew' }
   | { type: 'openConversation'; id: number }
   | { type: 'deleteConversation'; id: number }
+  | { type: 'restored'; conversations: Conversation[] }
   /** Another tab saved something. These are all the conversations there are now. */
   | { type: 'savedElsewhere'; conversations: Conversation[] };
 
@@ -310,6 +311,16 @@ export const reduce = (state: State, action: Action, env: Env): State => {
         field: null,
         saved,
         current: emptyConversation(state.current.langs, env),
+      };
+    }
+
+    case 'restored': {
+      const known = new Set([state.current, ...state.saved].map(({ id }) => id));
+      const missing = action.conversations.filter(({ id }) => !known.has(id));
+      return {
+        ...state,
+        saved: [...state.saved, ...missing],
+        nextId: Math.max(state.nextId, nextIdAfter(missing)),
       };
     }
 

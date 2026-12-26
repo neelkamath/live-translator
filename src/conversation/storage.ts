@@ -1,5 +1,5 @@
 import { LANGS, type Lang } from '../i18n/strings';
-import type { Conversation, PerSide } from './types';
+import type { Conversation, Message, PerSide, Translation } from './types';
 
 /**
  * Conversations live in this browser's local storage and nowhere else. Each has a key of its own,
@@ -22,7 +22,12 @@ const attempt = <T>(action: () => T): T | null => {
 
 const read = (key: string): unknown => attempt(() => JSON.parse(localStorage.getItem(key) ?? 'null'));
 
-const write = (key: string, value: unknown) => attempt(() => localStorage.setItem(key, JSON.stringify(value)));
+/** Whether it worked. */
+const write = (key: string, value: unknown) =>
+  attempt(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  }) ?? false;
 
 const isLang = (value: unknown) => LANGS.includes(value as Lang);
 
@@ -31,13 +36,34 @@ const hasLangs = (value: unknown): value is { langs: PerSide<Lang> } => {
   return isLang(langs?.left) && isLang(langs?.right);
 };
 
-const isConversation = (value: unknown): value is Conversation => {
-  if (!hasLangs(value)) return false;
-  const { messages } = value as Partial<Conversation>;
+const isTime = (value: unknown) => typeof value === 'number' && !Number.isNaN(new Date(value).getTime());
+
+const isPhrase = (value: unknown) => {
+  const phrase = value as Partial<Translation> | null;
+  return typeof phrase?.text === 'string' && isLang(phrase.lang);
+};
+
+const isMessage = (value: unknown) => {
+  if (!isPhrase(value)) return false;
+  const { id, side, sentAt, translation, otherwise } = value as Partial<Message>;
   return (
+    Number.isSafeInteger(id) &&
+    (side === 'left' || side === 'right') &&
+    isTime(sentAt) &&
+    [translation, otherwise].every((phrase) => phrase === undefined || isPhrase(phrase))
+  );
+};
+
+/** Thorough, as anything else would break the screen each time the app opens. */
+export const isConversation = (value: unknown): value is Conversation => {
+  if (!hasLangs(value) || value.langs.left === value.langs.right) return false;
+  const { id, startedAt, messages } = value as Partial<Conversation>;
+  return (
+    Number.isSafeInteger(id) &&
+    isTime(startedAt) &&
     Array.isArray(messages) &&
     messages.length > 0 &&
-    messages.every((message) => typeof message?.text === 'string' && isLang(message.lang))
+    messages.every(isMessage)
   );
 };
 
@@ -57,6 +83,14 @@ export const saveOpen = (conversation: Conversation) => {
   const { id, langs, messages } = conversation;
   if (messages.length) write(CONVERSATION_KEY + id, conversation);
   write(OPEN_KEY, { id, langs } satisfies LastOpen);
+};
+
+/** Adds the conversations that aren't here, all or none. Those that are here stay as they are. */
+export const addSaved = (conversations: Conversation[]) => {
+  const missing = conversations.filter(({ id }) => read(CONVERSATION_KEY + id) === null);
+  if (missing.every((conversation) => write(CONVERSATION_KEY + conversation.id, conversation))) return true;
+  missing.forEach(({ id }) => deleteSaved(id));
+  return false;
 };
 
 export const deleteSaved = (id: number) => attempt(() => localStorage.removeItem(CONVERSATION_KEY + id));

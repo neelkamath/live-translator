@@ -159,8 +159,9 @@ const loadModel = async (name: ModelName) => {
     if (vocab) vocabs.push_back(memory(vocab, 64));
   }
   const [from, to] = name.split('-');
-  const model = memory(files.get('model')!, 256);
-  return new bergamot.TranslationModel(from, to, CONFIG, model, memory(files.get('shortlist')!, 64), vocabs, null);
+  // A list of likely words would make it faster, but it also makes it pick wrong ones more often.
+  const shortlist = null;
+  return new bergamot.TranslationModel(from, to, CONFIG, memory(files.get('model')!, 256), shortlist, vocabs, null);
 };
 
 const getModel = (name: ModelName) => {

@@ -4,7 +4,7 @@ A phone screen that two people share to talk across languages. Each side has its
 
 ```sh
 npm install
-npm run models # downloads 460 MB of translation models, once
+npm run models # downloads 420 MB of translation models, once
 npm run dev
 ```
 
@@ -25,11 +25,14 @@ Messages are translated on the device, so there is no account, key or server. Th
 
 The first message in a new pair of languages downloads them, which needs a connection. The page has to come from HTTPS or `localhost`.
 
+**Translations can be wrong**, and even lose a "twice" or a "not". "Check" under a message translates its translation back into the speaker's language, which shows most such mistakes. It can't show all of them, so don't rely on the app where a mistake could hurt someone.
+
 About the app's own translator:
 
-- Each model translates one way, to or from English, and is a download of 25 to 38 MB. A conversation with English needs two of them and one without needs four, since it goes through English.
+- Each model translates one way, to or from English, and is a download of 23 to 34 MB. A conversation with English needs two of them and one without needs four, since it goes through English.
 - Models are kept in the browser's cache. Safari deletes a site's data after 7 days of use without a visit to that site, and then they are downloaded again.
 - `src/translation/models.json` lists the models with their checksums. `npm run models` downloads them from Mozilla into `public/models/`, which isn't committed.
+- Firefox limits the engine to a list of likely words for each sentence, which is faster. The app doesn't, as that list caused mistakes such as "two-silly" for "two nights".
 - `vendor/bergamot/` holds the engine, unchanged from Firefox (version 0.6.0, under the [MPL 2.0](vendor/bergamot/LICENSE)).
 
 ## Speech
@@ -40,16 +43,16 @@ The microphone uses the browser's [speech recognition](https://developer.mozilla
 - "Start" listens for both languages at once and works out who is speaking from the recognizer that is sure of a word first. It is sometimes wrong. "Switch side" then moves the message and shows what was heard in the other language.
 - Browsers on phones can only listen for one language at a time, so there "Start" goes back and forth between the two people.
 - A pause of 1.5 seconds ends a message, so with "Start", people need to leave a short gap between speakers. "Start" gives up after 30 seconds of silence and "Speak" after 10.
-- The text has no punctuation.
+- The text has no punctuation. Some languages, such as Spanish, often tell a question from a statement only by its question mark, so spoken questions can be translated as statements. "Edit" lets people add one.
 
 ## History
 
 Conversations are saved in the browser's [local storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), with their translations. They are never sent anywhere, and the app reopens where people left off.
 
 - They belong to one browser and one address, so a different browser, port or domain starts empty.
-- They aren't encrypted. Anyone using the same browser profile can read them.
+- They aren't encrypted, and neither are backups. Anyone using the same browser profile can read them.
 - The bin next to a conversation in the history deletes it for good, after asking. Clearing the site's data in the browser deletes them all.
-- Safari deletes them after 7 days of use without a visit to the site.
+- Safari deletes them after 7 days of use without a visit to the site. "Back up" in the history saves them all in one file, and "Restore" brings them back, on any device. Restoring only adds conversations that are missing.
 - If storage is blocked or full, the app still works but new messages are lost on reload, without a warning.
 
 ## Layout

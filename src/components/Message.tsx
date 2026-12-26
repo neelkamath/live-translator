@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { sideOf } from '../conversation/reducer';
 import {
   otherSide,
@@ -10,7 +10,7 @@ import {
 } from '../conversation/types';
 import { formatPercent, formatTime, langProps } from '../i18n/format';
 import { STRINGS, type Lang } from '../i18n/strings';
-import { useLiveTranslation, useTranslation } from '../translation/useTranslation';
+import { useLiveTranslation, useTranslation, type Translation as TranslationState } from '../translation/useTranslation';
 import { EditForm } from './EditForm';
 import styles from './Message.module.css';
 
@@ -38,7 +38,10 @@ export const SentMessage = ({
   onTranslated,
   onSettled,
 }: SentMessageProps) => {
-  const { side, text, lang, sentAt, edited } = message;
+  const { side, text, lang, sentAt, edited, translation } = message;
+  const otherLang = langs[otherSide(side)];
+  const [checking, setChecking] = useState(false);
+  const canCheck = translation?.lang === otherLang;
   const t = STRINGS[lang];
 
   return (
@@ -55,6 +58,11 @@ export const SentMessage = ({
             <button type="button" className={styles.switchSide} onClick={onSwitchSide}>
               {t.switchSide}
             </button>
+            {canCheck && (
+              <button type="button" aria-expanded={checking} className={styles.check} onClick={() => setChecking(!checking)}>
+                {t.check}
+              </button>
+            )}
           </>
         )
       }
@@ -64,10 +72,12 @@ export const SentMessage = ({
       ) : (
         <TranslatedBubble
           message={message}
-          otherLang={langs[otherSide(side)]}
+          otherLang={otherLang}
           onTranslated={onTranslated}
           onSettled={onSettled}
-        />
+        >
+          {checking && canCheck && <BackTranslation translation={translation} lang={lang} />}
+        </TranslatedBubble>
       )}
     </Row>
   );
@@ -87,13 +97,12 @@ export const LiveMessage = ({ utterance, langs, onSettled }: LiveMessageProps) =
 
   return (
     <Row side={side} lang={lang} status={STRINGS[lang].listening}>
-      <Bubble
-        lang={lang}
-        text={text}
-        otherLang={otherLang}
-        translation={translation}
-        note={translation ? undefined : STRINGS[otherLang].translating}
-      />
+      <Bubble lang={lang} text={text}>
+        <TranslationText
+          lang={otherLang}
+          translation={translation ? { status: 'done', text: translation } : { status: 'loading' }}
+        />
+      </Bubble>
     </Row>
   );
 };
@@ -118,68 +127,96 @@ const Row = ({ side, lang, status, actions, children }: RowProps) => (
 
 interface TranslatedBubbleProps extends Pick<SentMessageProps, 'message' | 'onTranslated' | 'onSettled'> {
   otherLang: Lang;
+  children: ReactNode;
 }
 
 /** A bubble whose translation is made on this device, unless it was saved with the message. */
-const TranslatedBubble = ({ message, otherLang, onTranslated, onSettled }: TranslatedBubbleProps) => {
+const TranslatedBubble = ({ message, otherLang, onTranslated, onSettled, children }: TranslatedBubbleProps) => {
   const { text, lang } = message;
   const saved = message.translation?.lang === otherLang ? message.translation.text : undefined;
   const translation = useTranslation(text, lang, otherLang, saved);
   const { status } = translation;
-  const bubble = { lang, text, otherLang };
-  const t = STRINGS[otherLang];
 
   useLayoutEffect(() => {
-    if (status !== 'loading' && status !== 'downloading') onSettled?.();
+    if (isSettled(translation)) onSettled?.();
   }, [status]);
 
   useEffect(() => {
     if (translation.status === 'done' && saved === undefined) onTranslated({ lang: otherLang, text: translation.text });
   }, [message, otherLang, status]);
 
-  switch (status) {
+  return (
+    <Bubble lang={lang} text={text}>
+      <TranslationText lang={otherLang} translation={translation} />
+      {children}
+    </Bubble>
+  );
+};
+
+interface BackTranslationProps {
+  translation: Translation;
+  /** The language of the message itself. */
+  lang: Lang;
+}
+
+/** What the translation says, in the speaker's own language. If that is wrong, so may the translation be. */
+const BackTranslation = ({ translation, lang }: BackTranslationProps) => {
+  const back = useTranslation(translation.text, translation.lang, lang);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (isSettled(back)) ref.current?.scrollIntoView({ block: 'nearest' });
+  }, [back.status]);
+
+  return (
+    <div ref={ref} className={styles.back}>
+      <div {...langProps(lang)} className={styles.backLabel}>
+        {STRINGS[lang].translatedBack}
+      </div>
+      <TranslationText lang={lang} translation={back} />
+    </div>
+  );
+};
+
+const isSettled = ({ status }: TranslationState) => status !== 'loading' && status !== 'downloading';
+
+/** A translation into `lang`, or what is happening to it. */
+const TranslationText = ({ lang, translation }: { lang: Lang; translation: TranslationState }) => (
+  <div {...langProps(lang)} className={translation.status === 'done' ? styles.translation : styles.note}>
+    <TranslationContent lang={lang} translation={translation} />
+  </div>
+);
+
+const TranslationContent = ({ lang, translation }: { lang: Lang; translation: TranslationState }) => {
+  const t = STRINGS[lang];
+  switch (translation.status) {
     case 'done':
-      return <Bubble {...bubble} translation={translation.text} />;
+      return translation.text;
     case 'loading':
-      return <Bubble {...bubble} note={t.translating} />;
+      return t.translating;
     case 'downloading':
       return (
-        <Bubble
-          {...bubble}
-          note={
-            <>
-              {/* Hidden so that screen readers don't read out every step. */}
-              {t.downloadingLanguage} <span aria-hidden>{formatPercent(translation.progress, bubble.otherLang)}</span>
-            </>
-          }
-        />
+        <>
+          {/* Hidden so that screen readers don't read out every step. */}
+          {t.downloadingLanguage} <span aria-hidden>{formatPercent(translation.progress, lang)}</span>
+        </>
       );
     case 'needsPress':
       return (
-        <Bubble
-          {...bubble}
-          note={
-            <button type="button" className={styles.noteButton} onClick={translation.start}>
-              {t.translate}
-            </button>
-          }
-        />
+        <button type="button" className={styles.noteButton} onClick={translation.start}>
+          {t.translate}
+        </button>
       );
     case 'unavailable':
-      return <Bubble {...bubble} note={t.translationUnavailable} />;
+      return t.translationUnavailable;
     case 'failed':
       return (
-        <Bubble
-          {...bubble}
-          note={
-            <span className={styles.failed}>
-              {t.translationFailed}
-              <button type="button" className={styles.noteButton} onClick={translation.retry}>
-                {t.tryAgain}
-              </button>
-            </span>
-          }
-        />
+        <span className={styles.failed}>
+          {t.translationFailed}
+          <button type="button" className={styles.noteButton} onClick={translation.retry}>
+            {t.tryAgain}
+          </button>
+        </span>
       );
   }
 };
@@ -187,19 +224,14 @@ const TranslatedBubble = ({ message, otherLang, onTranslated, onSettled }: Trans
 interface BubbleProps {
   lang: Lang;
   text: string;
-  otherLang: Lang;
-  translation?: string;
-  /** Takes the translation's place while there is none. */
-  note?: ReactNode;
+  children: ReactNode;
 }
 
-const Bubble = ({ lang, text, otherLang, translation, note }: BubbleProps) => (
+const Bubble = ({ lang, text, children }: BubbleProps) => (
   <div className={styles.bubble}>
     <div {...langProps(lang)} className={styles.original}>
       {text}
     </div>
-    <div {...langProps(otherLang)} className={note ? styles.note : styles.translation}>
-      {note ?? translation}
-    </div>
+    {children}
   </div>
 );

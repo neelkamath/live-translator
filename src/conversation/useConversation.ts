@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { listen } from '../speech/listen';
+import { readBackup } from './backup';
 import { initialState, isPaused, reduce, type Action, type Env, type State } from './reducer';
-import { deleteSaved, loadConversations, loadLastOpen, saveOpen, subscribeToOtherTabs } from './storage';
+import { addSaved, deleteSaved, loadConversations, loadLastOpen, saveOpen, subscribeToOtherTabs } from './storage';
 
 /**
  * The conversation's state, plus what follows from it: the microphone listens for whatever the state
@@ -34,6 +35,14 @@ export const useConversation = () => {
     dispatch({ type: 'deleteConversation', id });
   };
 
+  /** Adds what a backup has and this browser doesn't. Whether it worked. */
+  const restoreBackup = async (file: File) => {
+    const conversations = await readBackup(file);
+    if (!conversations || !addSaved(conversations)) return false;
+    dispatch({ type: 'restored', conversations });
+    return true;
+  };
+
   const { left, right } = conversation.langs;
   const id = listening?.id;
   const who = listening?.who;
@@ -59,5 +68,5 @@ export const useConversation = () => {
     if (finishing) session.current?.finish();
   }, [finishing]);
 
-  return { state, dispatch, deleteConversation };
+  return { state, dispatch, deleteConversation, restoreBackup };
 };
