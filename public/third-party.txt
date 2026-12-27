@@ -4,3 +4,15 @@ under the Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/).
 Engine: https://github.com/mozilla/translations
 Loader: https://github.com/mozilla-firefox/firefox/tree/main/toolkit/components/translations/bergamot-translator
 Models: https://github.com/mozilla/firefox-translations-models
+
+It also includes these, for speech recognition in Safari:
+
+OpenAI's Whisper, "small", under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0),
+as converted to ONNX and quantized by https://huggingface.co/onnx-community/whisper-small
+Original: https://huggingface.co/openai/whisper-small
+
+Silero VAD, under the MIT License, Copyright (c) 2020-present Silero Team
+https://github.com/snakers4/silero-vad
+
+ONNX Runtime, under the MIT License, Copyright (c) Microsoft Corporation
+https://github.com/microsoft/onnxruntime

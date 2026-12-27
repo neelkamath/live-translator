@@ -8,9 +8,10 @@ import {
   type Translation,
   type Utterance,
 } from '../conversation/types';
-import { formatPercent, formatTime, langProps } from '../i18n/format';
+import { formatTime, langProps } from '../i18n/format';
 import { STRINGS, type Lang } from '../i18n/strings';
 import { useLiveTranslation, useTranslation, type Translation as TranslationState } from '../translation/useTranslation';
+import { DownloadProgress } from './DownloadProgress';
 import { EditForm } from './EditForm';
 import styles from './Message.module.css';
 
@@ -195,12 +196,7 @@ const TranslationContent = ({ lang, translation }: { lang: Lang; translation: Tr
     case 'loading':
       return t.translating;
     case 'downloading':
-      return (
-        <>
-          {/* Hidden so that screen readers don't read out every step. */}
-          {t.downloadingLanguage} <span aria-hidden>{formatPercent(translation.progress, lang)}</span>
-        </>
-      );
+      return <DownloadProgress lang={lang} progress={translation.progress} />;
     case 'needsPress':
       return (
         <button type="button" className={styles.noteButton} onClick={translation.start}>

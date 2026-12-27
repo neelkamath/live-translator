@@ -1,7 +1,8 @@
 import loaderSource from '../../vendor/bergamot/bergamot-translator.js?raw';
 import wasmUrl from '../../vendor/bergamot/bergamot-translator.wasm?url';
 import type { Bergamot, LoadBergamot, TranslationModel } from '../../vendor/bergamot/types';
-import { MODEL_NAMES, MODELS, modelSize, type ModelFile, type ModelName } from './models';
+import { openModelStore } from '../modelStore';
+import { MODELS, type ModelName } from './models';
 
 export interface Request {
   id: number;
@@ -19,69 +20,18 @@ export type Reply =
 
 const reply = (message: Reply) => self.postMessage(message);
 
-const CACHE = 'live-translator/models';
 /** Models stay in memory, up to this many. A conversation without English takes four. */
 const MOST_LOADED = 4;
-const PROGRESS_INTERVAL_MS = 100;
 
-/** Named after its contents, so that a cached file is never out of date. */
-const modelUrl = (model: ModelName, kind: string, { sha256 }: ModelFile) =>
-  new URL(`${import.meta.env.BASE_URL}models/${model}/${kind}-${sha256.slice(0, 8)}.bin`, self.location.origin).href;
+const getModelFiles = openModelStore('live-translator/models', MODELS);
 
-const filesOf = (model: ModelName) =>
-  Object.entries(MODELS[model]).map(([kind, file]) => ({ kind, size: file.size, url: modelUrl(model, kind, file) }));
+const decompress = (data: Uint8Array<ArrayBuffer>) =>
+  new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 
-/** Storage may be blocked, and then models are downloaded on every visit. */
-const cache = caches.open(CACHE).catch(() => null);
-
-/** Forgets models that a newer version of the app no longer uses. */
-cache.then(async (stored) => {
-  if (!stored) return;
-  const current = new Set(MODEL_NAMES.flatMap((model) => filesOf(model).map(({ url }) => url)));
-  for (const request of await stored.keys()) if (!current.has(request.url)) await stored.delete(request);
-}).catch(() => {});
-
-const decompress = (data: Blob) =>
-  new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-
-const download = async (url: string, size: number, onBytes: (count: number) => void) => {
-  const response = await fetch(url);
-  if (!response.ok || !response.body) throw new Error(`${response.status} from ${url}`);
-  const chunks: BlobPart[] = [];
-  const reader = response.body.getReader();
-  for (let { done, value } = await reader.read(); !done; { done, value } = await reader.read()) {
-    chunks.push(value!);
-    onBytes(value!.length);
-  }
-  const data = new Blob(chunks);
-  // Some servers answer with a page when a file is missing.
-  if (data.size !== size) throw new Error(`${url} has ${data.size} bytes instead of ${size}`);
-  return data;
-};
-
-/** Gets a model's files, from the cache or else the network. */
 const fetchModel = async (model: ModelName) => {
-  const stored = await cache;
-  let loaded = 0;
-  let reportedAt = 0;
-  const onBytes = (count: number) => {
-    loaded += count;
-    if (performance.now() - reportedAt < PROGRESS_INTERVAL_MS) return;
-    reportedAt = performance.now();
-    reply({ kind: 'progress', model, loaded });
-  };
-
-  const entries = filesOf(model).map(async ({ kind, size, url }) => {
-    const hit = await stored?.match(url).catch(() => undefined);
-    if (hit) return [kind, await decompress(await hit.blob())] as const;
-    const data = await download(url, size, onBytes);
-    // There may be no room for it, which only means downloading it again next time.
-    await stored?.put(url, new Response(data)).catch(() => {});
-    return [kind, await decompress(data)] as const;
-  });
-  const files = new Map<string, ArrayBuffer>(await Promise.all(entries));
-  reply({ kind: 'progress', model, loaded: modelSize(model) });
-  return files;
+  const read = await getModelFiles(model, (loaded) => reply({ kind: 'progress', model, loaded }));
+  const entries = Object.keys(MODELS[model]).map(async (kind) => [kind, await decompress(await read(kind))] as const);
+  return new Map<string, ArrayBuffer>(await Promise.all(entries));
 };
 
 const CONFIG = Object.entries({

@@ -1,5 +1,5 @@
 import type { Lang } from '../i18n/strings';
-import type { Transcript } from '../speech/listen';
+import type { Transcript } from '../speech/types';
 
 export type Side = 'left' | 'right';
 
@@ -48,6 +48,8 @@ export interface Listening {
   who: Side | 'both';
   /** The one being listened to, when a browser can't listen for both at once. */
   turn: Side | null;
+  /** How much of what listening needs has been downloaded, from 0 to 1. Null when nothing is missing. */
+  download: number | null;
   /** Stopping, once the last words are in. */
   finishing: boolean;
 }

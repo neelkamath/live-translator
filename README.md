@@ -2,9 +2,20 @@
 
 A phone screen that two people share to talk across languages. Each side has its own language, color and controls.
 
+## Why
+
+I made this because Google Translate is inadequate for two people talking face to face. This app is built for only that:
+
+- Both people can follow everything. Each has a side of the screen, with buttons and messages in their own language.
+- "Start" listens for both languages, so nobody has to press anything before they speak.
+- Mistakes can be found and fixed: "Check" shows what a translation really says, "Edit" corrects what was heard, and "Switch side" moves a message to the person who said it.
+- Messages are translated on the device, with no account, and the conversations stay there.
+
+## Running it
+
 ```sh
 npm install
-npm run models # downloads 420 MB of translation models, once
+npm run models # downloads 640 MB of translation and speech models, once
 npm run dev
 ```
 
@@ -14,7 +25,12 @@ Every push to `main` publishes the site on GitHub Pages, using [this workflow](.
 
 ## On an iPhone
 
-Open the site in Safari. To get an icon, use Share, then "Add to Home Screen", and **turn off "Open as Web App"**. The icon then opens Safari. Apps opened from the home screen without Safari [can't use speech recognition](https://bugs.webkit.org/show_bug.cgi?id=225298), so the microphone wouldn't work.
+Open the site in Safari. To get an icon, use Share, then "Add to Home Screen".
+
+- The first "Start" or "Speak" downloads speech recognition, which is 230 MB, so use Wi-Fi. It is kept for next time.
+- The app on the Home Screen has its own storage. It doesn't share conversations or downloads with Safari.
+- iPhones may ask for the microphone again each time the app is opened.
+- While "Start" is on, the screen stays on too, since a locked iPhone turns the microphone off.
 
 ## Translation
 
@@ -37,12 +53,30 @@ About the app's own translator:
 
 ## Speech
 
-The microphone uses the browser's [speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition). **Chrome sends the audio to an online service to recognize it**, so unlike translation, this is not private to the device and needs a connection. Safari recognizes speech on the device for the languages it can, and otherwise uses Apple's service.
-
 - "Speak" listens for that side's language and stops after the first thing said.
-- "Start" listens for both languages at once and works out who is speaking from the recognizer that is sure of a word first. It is sometimes wrong. "Switch side" then moves the message and shows what was heard in the other language.
-- Browsers on phones can only listen for one language at a time, so there "Start" goes back and forth between the two people.
-- A pause of 1.5 seconds ends a message, so with "Start", people need to leave a short gap between speakers. "Start" gives up after 30 seconds of silence and "Speak" after 10.
+- "Start" listens for both languages at once and works out who is speaking. It is sometimes wrong. "Switch side" then moves the message.
+- A short pause ends a message, so with "Start", people need to leave a gap between speakers. "Start" gives up after 30 seconds of silence and "Speak" after 10.
+
+As with translation, there are two ways to recognize speech:
+
+- **The app's own** in Safari, and in every browser on an iPhone or iPad. It runs in the page, so what people say stays on the device.
+- **The browser's** [speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) everywhere else, such as Chrome. **Chrome sends the audio to an online service to recognize it**, so unlike translation, this is not private to the device and needs a connection. Firefox has none, so only typing works there.
+
+Safari has speech recognition too, but the app can't rely on it. Since iOS 27, [it can stop hearing anything for a while](https://bugs.webkit.org/show_bug.cgi?id=321436) after a site cuts it short, and listening for two languages means doing that every few seconds.
+
+About the app's own speech recognition:
+
+- It is OpenAI's [Whisper](https://github.com/openai/whisper) in its "small" size, with [Silero VAD](https://github.com/snakers4/silero-vad) to notice when someone speaks, both running on [ONNX Runtime](https://onnxruntime.ai).
+- It adds punctuation, so questions are translated as questions.
+- It makes the most mistakes in Japanese, Chinese and Arabic, and the fewest in English, Spanish and German.
+- Text appears once someone pauses, not while they speak. A short sentence takes 2 to 3 seconds on a recent Mac. The longer someone speaks without a pause, the longer it takes, so after 10 seconds a breath is enough to end a message.
+- It takes up to 1 GB of memory, along with the translator. An old iPhone may not have that, and then Safari reloads the page.
+- `src/speech/models.json` lists its files with their checksums, and `npm run models` downloads them along with the translation models.
+
+About the browser's:
+
+- In Chrome on computers, "Start" goes by the recognizer that is sure of a word first. "Switch side" also shows what was heard in the other language.
+- Chrome on Android can only listen for one language at a time, so there "Start" goes back and forth between the two people.
 - The text has no punctuation. Some languages, such as Spanish, often tell a question from a statement only by its question mark, so spoken questions can be translated as statements. "Edit" lets people add one.
 
 ## History
@@ -58,7 +92,8 @@ Conversations are saved in the browser's [local storage](https://developer.mozil
 ## Layout
 
 - `src/translation/`: translates messages, with the browser's translator or the app's own
-- `src/speech/`: listens to the microphone and works out which language is spoken
+- `src/speech/`: listens to the microphone and works out which language is spoken, with the browser's speech recognition or the app's own
+- `src/modelStore.ts`: downloads the models and keeps them in the browser's cache
 - `src/conversation/`: state, as a reducer, the saved history, and the hook that connects them to the microphone
 - `src/components/`: the screen's parts, each with a CSS module
 - `src/i18n/`: interface text in nine languages, plus date, number and language-name formatting

@@ -28,7 +28,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: public/models
-          key: models-${{ hashFiles('src/translation/models.json') }}
+          key: models-${{ hashFiles('src/translation/models.json', 'src/speech/models.json') }}
       - run: npm ci
       - run: npm run models
       - run: npm run build -- --base="/${GITHUB_REPOSITORY#*/}/"

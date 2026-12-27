@@ -1,5 +1,5 @@
 import type { Lang } from '../i18n/strings';
-import type { StopReason, Transcript } from '../speech/listen';
+import type { StopReason, Transcript } from '../speech/types';
 import type { LastOpen } from './storage';
 import {
   otherSide,
@@ -36,6 +36,7 @@ export type Action =
   | { type: 'toggleListening' }
   | { type: 'talk'; side: Side }
   /** These come from the microphone. `id` tells which listening they belong to. */
+  | { type: 'downloading'; id: number; progress: number }
   | { type: 'turn'; id: number; langs: Lang[] }
   | { type: 'hearing'; id: number; transcripts: Transcript[] }
   | { type: 'heard'; id: number; transcripts: Transcript[] }
@@ -98,7 +99,7 @@ export const isListeningToBoth = ({ listening }: State) => listening?.who === 'b
 
 /** The side being heard or waited for. */
 export const speakingSide = ({ listening, live, current }: State): Side | null => {
-  if (!listening || listening.finishing) return null;
+  if (!listening || listening.finishing || listening.download !== null) return null;
   if (listening.who !== 'both') return listening.who;
   return live ? sideOf(live.transcripts[0].lang, current.langs) : listening.turn;
 };
@@ -152,7 +153,7 @@ const stopListening = (state: State, env: Env): State => ({
 const startListening = (state: State, who: Listening['who'], env: Env): State => ({
   ...stopListening(state, env),
   field: null,
-  listening: { id: state.nextId, who, turn: null, finishing: false },
+  listening: { id: state.nextId, who, turn: null, download: null, finishing: false },
   nextId: state.nextId + 1,
 });
 
@@ -183,11 +184,15 @@ export const reduce = (state: State, action: Action, env: Env): State => {
     case 'talk':
       return toggle(state, action.side, env);
 
+    case 'downloading':
+      if (!isCurrent(state, action.id)) return state;
+      return { ...state, listening: { ...state.listening, download: action.progress } };
+
     case 'turn': {
       if (!isCurrent(state, action.id)) return state;
       const [lang, ...others] = action.langs;
       const turn = others.length ? null : sideOf(lang, state.current.langs);
-      return { ...state, listening: { ...state.listening, turn } };
+      return { ...state, listening: { ...state.listening, turn, download: null } };
     }
 
     case 'hearing': {

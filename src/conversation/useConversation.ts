@@ -46,6 +46,7 @@ export const useConversation = () => {
     const current = listen({
       langs: who === 'both' ? [left, right] : [who === 'left' ? left : right],
       once: who !== 'both',
+      onDownload: (progress) => dispatch({ type: 'downloading', id, progress }),
       onTurn: (langs) => dispatch({ type: 'turn', id, langs }),
       onHearing: (transcripts) => dispatch({ type: 'hearing', id, transcripts }),
       onHeard: (transcripts) => dispatch({ type: 'heard', id, transcripts }),
