@@ -16,7 +16,7 @@ import {
 export type Field = { kind: 'edit'; messageId: number } | { kind: 'compose'; side: Side };
 
 /** What covers the conversation. An open field stays open underneath. */
-export type Overlay = { kind: 'pickLanguage'; side: Side } | { kind: 'history' };
+export type Overlay = { kind: 'pickLanguage'; side: Side } | { kind: 'menu' };
 
 export interface State {
   /** The open conversation. */

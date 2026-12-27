@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { Side } from '../conversation/types';
-import { langProps } from '../i18n/format';
+import { langProps, languageName } from '../i18n/format';
 import { LANGS, STRINGS, type Lang } from '../i18n/strings';
 import { downloadLanguage, useDownloads } from '../offline/downloads';
 import { LanguageDownload } from './LanguageDownload';
@@ -40,12 +40,16 @@ export const LanguagePicker = ({ side, selected, onChoose, onClose }: Props) => 
                 <button
                   id={nameId}
                   type="button"
-                  lang={lang}
                   className={styles.language}
                   aria-pressed={lang === selected}
                   onClick={() => onChoose(lang)}
                 >
-                  {STRINGS[lang].name}
+                  <span lang={lang}>{STRINGS[lang].name}</span>
+                  {lang !== 'en' && (
+                    <span lang="en" className={styles.englishName}>
+                      {languageName(lang, 'en')}
+                    </span>
+                  )}
                 </button>
                 {download && (
                   <LanguageDownload

@@ -27,6 +27,7 @@ export interface Strings {
   /** Translates a translation back, to see whether it is right. */
   check: string;
   translatedBack: string;
+  menu: string;
   history: string;
   newConversation: string;
   noConversations: string;
@@ -68,6 +69,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: 'Try again',
     check: 'Check',
     translatedBack: 'Translated back',
+    menu: 'Menu',
     history: 'History',
     newConversation: 'New conversation',
     noConversations: 'No conversations yet',
@@ -107,6 +109,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: 'Reintentar',
     check: 'Comprobar',
     translatedBack: 'Traducción inversa',
+    menu: 'Menú',
     history: 'Historial',
     newConversation: 'Nueva conversación',
     noConversations: 'Aún no hay conversaciones',
@@ -146,6 +149,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: 'Réessayer',
     check: 'Vérifier',
     translatedBack: 'Traduction inverse',
+    menu: 'Menu',
     history: 'Historique',
     newConversation: 'Nouvelle conversation',
     noConversations: 'Aucune conversation pour l’instant',
@@ -185,6 +189,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: 'Tentar novamente',
     check: 'Conferir',
     translatedBack: 'Tradução inversa',
+    menu: 'Menu',
     history: 'Histórico',
     newConversation: 'Nova conversa',
     noConversations: 'Ainda não há conversas',
@@ -224,6 +229,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: 'Erneut versuchen',
     check: 'Prüfen',
     translatedBack: 'Rückübersetzung',
+    menu: 'Menü',
     history: 'Verlauf',
     newConversation: 'Neues Gespräch',
     noConversations: 'Noch keine Gespräche',
@@ -263,6 +269,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: 'Riprova',
     check: 'Verifica',
     translatedBack: 'Traduzione inversa',
+    menu: 'Menu',
     history: 'Cronologia',
     newConversation: 'Nuova conversazione',
     noConversations: 'Ancora nessuna conversazione',
@@ -302,6 +309,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: '重试',
     check: '核对译文',
     translatedBack: '反向翻译',
+    menu: '菜单',
     history: '历史记录',
     newConversation: '新对话',
     noConversations: '还没有对话',
@@ -341,6 +349,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: '再試行',
     check: '訳を確認',
     translatedBack: '逆翻訳',
+    menu: 'メニュー',
     history: '履歴',
     newConversation: '新しい会話',
     noConversations: 'まだ会話はありません',
@@ -380,6 +389,7 @@ export const STRINGS: Record<Lang, Strings> = {
     tryAgain: 'أعد المحاولة',
     check: 'تحقّق',
     translatedBack: 'الترجمة العكسية',
+    menu: 'القائمة',
     history: 'السجل',
     newConversation: 'محادثة جديدة',
     noConversations: 'لا توجد محادثات بعد',

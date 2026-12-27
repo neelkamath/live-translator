@@ -1,23 +1,18 @@
 import { langProps } from '../i18n/format';
 import { STRINGS, type Lang } from '../i18n/strings';
-import { HistoryIcon, PlusIcon } from './Icon';
+import { MenuIcon } from './Icon';
 import styles from './TopBar.module.css';
 
 interface Props {
   lang: Lang;
-  onOpenHistory: () => void;
-  onStartNew: () => void;
+  onOpenMenu: () => void;
 }
 
-export const TopBar = ({ lang, onOpenHistory, onStartNew }: Props) => (
+export const TopBar = ({ lang, onOpenMenu }: Props) => (
   <div {...langProps(lang)} className={styles.bar}>
-    <button type="button" className={styles.action} onClick={onOpenHistory}>
-      <HistoryIcon size={20} />
-      <span>{STRINGS[lang].history}</span>
-    </button>
-    <button type="button" className={styles.action} onClick={onStartNew}>
-      <PlusIcon size={20} />
-      <span>{STRINGS[lang].newConversation}</span>
+    <button type="button" className={styles.menu} aria-haspopup="dialog" onClick={onOpenMenu}>
+      <MenuIcon size={20} />
+      <span>{STRINGS[lang].menu}</span>
     </button>
   </div>
 );

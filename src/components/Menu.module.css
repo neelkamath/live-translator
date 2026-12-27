@@ -1,0 +1,77 @@
+.scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--scrim);
+}
+
+/* Leaves some of the conversation in view, to tap on to go back to it. */
+.menu {
+  display: flex;
+  flex-direction: column;
+  width: min(330px, 100% - 44px);
+  padding-top: calc(12px + var(--safe-top));
+  border-start-end-radius: 28px;
+  border-end-end-radius: 28px;
+  background: var(--surface);
+  outline: none;
+}
+
+.heading {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 8px 20px;
+}
+
+.title {
+  font-size: 22px;
+}
+
+.close {
+  padding: 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.startNew {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  margin: 0 16px;
+  border-radius: 16px;
+  background: var(--blue);
+  color: var(--blue-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.history {
+  flex: none;
+  margin: 0;
+  padding: 22px 20px 6px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 8px calc(16px + var(--safe-bottom));
+}
+
+.empty {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--ink-muted);
+  font-size: 17px;
+}

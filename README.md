@@ -97,11 +97,11 @@ About the browser's:
 
 ## History
 
-Conversations are saved in the browser's [local storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), with their translations. They are never sent anywhere, and the app reopens where people left off.
+Conversations are saved in the browser's [local storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), with their translations. They are never sent anywhere, and the app reopens where people left off. "Menu" at the top starts a new conversation, or goes back to an earlier one.
 
 - They belong to one browser and one address, so a different browser, port or domain starts empty.
 - They aren't encrypted. Anyone using the same browser profile can read them.
-- The bin next to a conversation in the history deletes it for good, after asking. Clearing the site's data in the browser deletes them all.
+- The bin next to a conversation in the menu deletes it for good, after asking. Clearing the site's data in the browser deletes them all.
 - Safari deletes them after 7 days of use without a visit to the site.
 - If storage is blocked or full, the app still works but new messages are lost on reload, without a warning.
 

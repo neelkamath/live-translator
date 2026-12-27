@@ -104,7 +104,7 @@ const Confirmation = ({ lang, onDelete, onCancel, children }: ConfirmationProps)
       className={styles.confirmation}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
-        // Otherwise the whole history would close.
+        // Otherwise the whole menu would close.
         event.stopPropagation();
         onCancel();
       }}

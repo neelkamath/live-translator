@@ -1,9 +1,9 @@
 import styles from './App.module.css';
 import { Composer } from './components/Composer';
-import { History } from './components/History';
 import { LanguageBar } from './components/LanguageBar';
 import { LanguagePicker } from './components/LanguagePicker';
 import { ListeningNote } from './components/ListeningNote';
+import { Menu } from './components/Menu';
 import { TalkControls } from './components/TalkControls';
 import { Thread } from './components/Thread';
 import { TopBar } from './components/TopBar';
@@ -24,8 +24,7 @@ export const App = () => {
       <div className={styles.screen} inert={overlay !== null}>
         <TopBar
           lang={langs.right}
-          onOpenHistory={() => dispatch({ type: 'openOverlay', overlay: { kind: 'history' } })}
-          onStartNew={() => dispatch({ type: 'startNew' })}
+          onOpenMenu={() => dispatch({ type: 'openOverlay', overlay: { kind: 'menu' } })}
         />
         <LanguageBar
           langs={langs}
@@ -71,8 +70,8 @@ export const App = () => {
           onClose={() => dispatch({ type: 'closeOverlay' })}
         />
       )}
-      {overlay?.kind === 'history' && (
-        <History
+      {overlay?.kind === 'menu' && (
+        <Menu
           lang={langs.right}
           conversations={allConversations(state)}
           currentId={current.id}

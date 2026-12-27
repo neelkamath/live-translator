@@ -28,9 +28,9 @@ const Filled = ({ size, className, path }: Props & { path: string }) => (
   </svg>
 );
 
-export const HistoryIcon = (props: Props) => (
+export const MenuIcon = (props: Props) => (
   <Stroked {...props}>
-    <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />
+    <path d="M4 6h16M4 12h16M4 18h16" />
   </Stroked>
 );
 
