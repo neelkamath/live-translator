@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n/strings';
 import type { Reply, Request } from './engine.worker';
-import { modelPath, modelSize, type ModelName } from './models';
+import { modelPath, MODELS, type ModelName } from './models';
 
 /** Models come compressed. Browsers that can't unpack them are also too old for the engine. */
 export const canRunOwnTranslator = 'DecompressionStream' in self;
@@ -62,11 +62,11 @@ const ask = (request: Omit<Request, 'id'>) =>
  */
 export const createOwnTranslator = async (from: Lang, to: Lang, onProgress: (progress: number) => void) => {
   const path = modelPath(from, to);
-  const total = path.reduce((sum, model) => sum + modelSize(model), 0);
+  const total = path.reduce((sum, model) => sum + MODELS[model].size, 0);
   let downloading = false;
   const listener = (model: ModelName) => {
     if (!path.includes(model)) return;
-    downloading ||= loadedBytes.get(model)! < modelSize(model);
+    downloading ||= loadedBytes.get(model)! < MODELS[model].size;
     if (downloading) onProgress(path.reduce((sum, name) => sum + (loadedBytes.get(name) ?? 0), 0) / total);
   };
 

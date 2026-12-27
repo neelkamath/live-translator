@@ -1,8 +1,7 @@
 import { env, type InferenceSession } from 'onnxruntime-web/wasm';
 import { capitalize } from '../i18n/format';
 import type { Lang } from '../i18n/strings';
-import { openModelStore, totalSize, type ModelFiles } from '../modelStore';
-import list from './models.json';
+import { SPEECH_MODEL } from './models';
 import type { StopReason, Transcript } from './types';
 import { openVoiceDetector, VOICE_MS, VOICE_SAMPLES } from './voice';
 import { openWhisper } from './whisper';
@@ -44,9 +43,6 @@ const SURE_OF_LANGUAGE = 0.9;
 /** Noises can also be taken for a voice, and the model then makes something up. */
 const NOBODY = { noSpeech: 0.6, confidence: -1 };
 
-const MODELS: Record<'speech', ModelFiles> = list.models;
-const getModelFiles = openModelStore('live-translator/speech', MODELS);
-
 // More threads would need a site that is isolated from others, which GitHub Pages can't be.
 env.wasm.numThreads = 1;
 
@@ -58,9 +54,9 @@ const OPTIONS: InferenceSession.SessionOptions = {
 };
 
 const start = async () => {
-  const total = totalSize(MODELS.speech);
-  const read = await getModelFiles('speech', (loaded) => {
-    if (loaded < total) session?.download(loaded / total);
+  const { size, open } = SPEECH_MODEL;
+  const read = await open((loaded) => {
+    if (loaded < size) session?.download(loaded / size);
   });
   const voice = await openVoiceDetector(read, OPTIONS);
   return { voice, whisper: await openWhisper(read, OPTIONS) };

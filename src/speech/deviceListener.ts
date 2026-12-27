@@ -1,3 +1,4 @@
+import { keepScreenOn } from '../keepScreenOn';
 import captureUrl from './capture.worklet.ts?worker&url';
 import { ListeningError, openMicrophone, PATIENCE_MS } from './microphone';
 import { SAMPLE_RATE } from './sound';
@@ -26,12 +27,6 @@ const send = (request: Request, transfer: Transferable[] = []) => {
   worker.postMessage(request, transfer);
 };
 
-/** Phones otherwise lock themselves in the middle of a conversation, which turns off the microphone. */
-const keepScreenOn = () => {
-  const lock = navigator.wakeLock?.request('screen').catch(() => null);
-  return () => void lock?.then((held) => held?.release());
-};
-
 /**
  * Listens with the speech recognition that comes with the app, for all of `langs` at once. What
  * people say stays on this device.
@@ -48,6 +43,7 @@ export const listenOnDevice = ({
   const id = nextId++;
   // Safari only lets sound start during a press, so this can't wait for the microphone.
   const context = new AudioContext({ sampleRate: SAMPLE_RATE });
+  // Otherwise phones lock themselves in the middle of a conversation.
   const letScreenOff = once ? undefined : keepScreenOn();
   let track: MediaStreamTrack | undefined;
   let closed = false;

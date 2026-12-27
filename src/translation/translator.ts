@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/strings';
+import { modelPath, MODELS } from './models';
 import { canRunOwnTranslator, createOwnTranslator } from './ownTranslator';
 
 /** Thrown when this browser can't translate between two languages at all. */
@@ -86,6 +87,12 @@ const createBrowserTranslator = async (from: Lang, to: Lang, onProgress: (progre
   }
 };
 
+/** Whether the app's own translator can start at once, even without a connection. */
+const isOwnDownloaded = async (from: Lang, to: Lang) => {
+  const missing = await Promise.all(modelPath(from, to).map((name) => MODELS[name].missingBytes()));
+  return canRunOwnTranslator && missing.every((bytes) => bytes === 0);
+};
+
 const createTranslator = async (from: Lang, to: Lang): Promise<AnyTranslator> => {
   const pair = pairKey(from, to);
   const onProgress = (progress: number) => {
@@ -93,7 +100,7 @@ const createTranslator = async (from: Lang, to: Lang): Promise<AnyTranslator> =>
     setWait(pair, progress > 0 && progress < 1 ? { kind: 'download', progress } : null);
   };
   try {
-    const translator = await createBrowserTranslator(from, to, onProgress);
+    const translator = (await isOwnDownloaded(from, to)) ? null : await createBrowserTranslator(from, to, onProgress);
     if (translator) return translator;
     if (!canRunOwnTranslator) throw new UnavailableError();
     return await createOwnTranslator(from, to, onProgress);
@@ -124,10 +131,10 @@ export const prepareTranslation = (from: Lang, to: Lang) => {
 };
 
 /**
- * Translates on this device, with the browser's translator if it has one and the app's own if
- * not. The first use of a pair may download its languages. For their own translators, browsers
- * want a click or key press for each new pair, and one press covers only one pair, so this
- * may wait for another. `currentWait` tells what it is waiting for.
+ * Translates on this device, with the browser's translator if it has one, and the app's own if
+ * not or if its languages are already here. The first use of a pair may download its languages.
+ * For their own translators, browsers want a click or key press for each new pair, and one press
+ * covers only one pair, so this may wait for another. `currentWait` tells what it is waiting for.
  */
 export const translate = async (text: string, from: Lang, to: Lang) => {
   const pair = pairKey(from, to);

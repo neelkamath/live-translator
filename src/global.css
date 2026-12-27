@@ -43,7 +43,7 @@ body {
   margin: 0;
   background: var(--backdrop);
   color: var(--ink);
-  font-family: Figtree, system-ui, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans JP', sans-serif;
+  font-family: 'Figtree Variable', system-ui, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans JP', sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 

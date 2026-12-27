@@ -17,6 +17,9 @@ export const formatTime = (timestamp: number, locale: Lang) =>
 export const formatPercent = (fraction: number, locale: Lang) =>
   new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(fraction);
 
+export const formatMegabytes = (bytes: number, locale: Lang) =>
+  new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 0 }).format(Math.ceil(bytes / 1e6));
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** "Today", "Yesterday", or a short date. */

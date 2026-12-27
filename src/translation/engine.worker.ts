@@ -1,7 +1,6 @@
 import loaderSource from '../../vendor/bergamot/bergamot-translator.js?raw';
 import wasmUrl from '../../vendor/bergamot/bergamot-translator.wasm?url';
 import type { Bergamot, LoadBergamot, TranslationModel } from '../../vendor/bergamot/types';
-import { openModelStore } from '../modelStore';
 import { MODELS, type ModelName } from './models';
 
 export interface Request {
@@ -23,14 +22,13 @@ const reply = (message: Reply) => self.postMessage(message);
 /** Models stay in memory, up to this many. A conversation without English takes four. */
 const MOST_LOADED = 4;
 
-const getModelFiles = openModelStore('live-translator/models', MODELS);
-
 const decompress = (data: Uint8Array<ArrayBuffer>) =>
   new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 
 const fetchModel = async (model: ModelName) => {
-  const read = await getModelFiles(model, (loaded) => reply({ kind: 'progress', model, loaded }));
-  const entries = Object.keys(MODELS[model]).map(async (kind) => [kind, await decompress(await read(kind))] as const);
+  const { kinds, open } = MODELS[model];
+  const read = await open((loaded) => reply({ kind: 'progress', model, loaded }));
+  const entries = kinds.map(async (kind) => [kind, await decompress(await read(kind))] as const);
   return new Map<string, ArrayBuffer>(await Promise.all(entries));
 };
 

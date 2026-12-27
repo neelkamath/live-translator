@@ -59,6 +59,18 @@ export const TrashIcon = (props: Props) => (
   </Stroked>
 );
 
+export const DownloadIcon = (props: Props) => (
+  <Stroked {...props}>
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  </Stroked>
+);
+
+export const CheckIcon = (props: Props) => (
+  <Stroked {...props}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Stroked>
+);
+
 export const PlayIcon = (props: Props) => <Filled {...props} path="M7 4.5v15l12-7.5z" />;
 
 export const StopIcon = (props: Props) => <Filled {...props} path="M6 6h12v12H6z" />;

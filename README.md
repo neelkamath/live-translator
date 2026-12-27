@@ -27,19 +27,35 @@ Every push to `main` publishes the site on GitHub Pages, using [this workflow](.
 
 Open the site in Safari. To get an icon, use Share, then "Add to Home Screen".
 
-- The first "Start" or "Speak" downloads speech recognition, which is 230 MB, so use Wi-Fi. It is kept for next time.
-- The app on the Home Screen has its own storage. It doesn't share conversations or downloads with Safari.
+- The first "Start" or "Speak" downloads speech recognition, which is 226 MB, so use Wi-Fi. It is kept for next time.
+- The app on the Home Screen has its own storage. It doesn't share conversations or downloads with Safari, so download languages in the one you use.
 - iPhones may ask for the microphone again each time the app is opened.
 - While "Start" is on, the screen stays on too, since a locked iPhone turns the microphone off.
+
+## Without a connection
+
+Everything works offline once it has been downloaded:
+
+1. Open the app with a connection, which keeps the app itself.
+2. Tap a language at the top, then the download button next to each language you need. A check mark shows that one is ready.
+
+- The first language is a download of 270 to 295 MB, as it comes with speech recognition for all nine. Each one after that is 47 to 68 MB.
+- Any two downloaded languages work together. English only needs speech recognition, so it is ready as soon as any other is.
+- "Start", "Speak" and messages download what they need too, so languages that have been used in both directions are also kept.
+- On an iPhone, use the app on the Home Screen for this. Safari itself deletes a site's data after 7 days of use without a visit to that site.
+- A download that is interrupted goes on from where it stopped.
+- In Chrome and Edge, downloaded languages are translated by the app's own translator, and without a connection, speech is recognized by the app too. In Firefox, only typing works.
+
+How it works: `src/offline/serviceWorker.ts` keeps the app's files, and `vite.config.ts` tells it which ones there are. With a connection, the latest version of the page opens. If that takes more than 2 seconds, the kept one opens instead. `npm run dev` has no service worker, so try this with `npm run build` and `npm run preview`.
 
 ## Translation
 
 Messages are translated on the device, so there is no account, key or server. There are two translators:
 
 - **The browser's**, through the [Translator API](https://developer.chrome.com/docs/ai/translator-api), where there is one: Chrome 138 or later on computers, Chrome 161 or later on supported Android devices, and recent versions of Edge. Browsers want a click for each new pair of languages. When one click needs two pairs, the messages in the second show a "Translate" button.
-- **The app's own** everywhere else, including Safari on iPhones. It is the engine and the models that Firefox uses, running in the page.
+- **The app's own** everywhere else, including Safari on iPhones, and for languages that were downloaded ahead of time. It is the engine and the models that Firefox uses, running in the page.
 
-The first message in a new pair of languages downloads them, which needs a connection. The page has to come from HTTPS or `localhost`.
+The first message in a new pair of languages downloads them, unless they are already here. The page has to come from HTTPS or `localhost`.
 
 **Translations can be wrong**, and even lose a "twice" or a "not". "Check" under a message translates its translation back into the speaker's language, which shows most such mistakes. It can't show all of them, so don't rely on the app where a mistake could hurt someone.
 
@@ -59,7 +75,7 @@ About the app's own translator:
 
 As with translation, there are two ways to recognize speech:
 
-- **The app's own** in Safari, and in every browser on an iPhone or iPad. It runs in the page, so what people say stays on the device.
+- **The app's own** in Safari, in every browser on an iPhone or iPad, and in Chrome and Edge without a connection. It runs in the page, so what people say stays on the device.
 - **The browser's** [speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) everywhere else, such as Chrome. **Chrome sends the audio to an online service to recognize it**, so unlike translation, this is not private to the device and needs a connection. Firefox has none, so only typing works there.
 
 Safari has speech recognition too, but the app can't rely on it. Since iOS 27, [it can stop hearing anything for a while](https://bugs.webkit.org/show_bug.cgi?id=321436) after a site cuts it short, and listening for two languages means doing that every few seconds.
@@ -93,6 +109,7 @@ Conversations are saved in the browser's [local storage](https://developer.mozil
 
 - `src/translation/`: translates messages, with the browser's translator or the app's own
 - `src/speech/`: listens to the microphone and works out which language is spoken, with the browser's speech recognition or the app's own
+- `src/offline/`: lets the app open without a connection, and downloads languages ahead of time
 - `src/modelStore.ts`: downloads the models and keeps them in the browser's cache
 - `src/conversation/`: state, as a reducer, the saved history, and the hook that connects them to the microphone
 - `src/components/`: the screen's parts, each with a CSS module
