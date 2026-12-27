@@ -50,9 +50,9 @@ The microphone uses the browser's [speech recognition](https://developer.mozilla
 Conversations are saved in the browser's [local storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), with their translations. They are never sent anywhere, and the app reopens where people left off.
 
 - They belong to one browser and one address, so a different browser, port or domain starts empty.
-- They aren't encrypted, and neither are backups. Anyone using the same browser profile can read them.
+- They aren't encrypted. Anyone using the same browser profile can read them.
 - The bin next to a conversation in the history deletes it for good, after asking. Clearing the site's data in the browser deletes them all.
-- Safari deletes them after 7 days of use without a visit to the site. "Back up" in the history saves them all in one file, and "Restore" brings them back, on any device. Restoring only adds conversations that are missing.
+- Safari deletes them after 7 days of use without a visit to the site.
 - If storage is blocked or full, the app still works but new messages are lost on reload, without a warning.
 
 ## Layout

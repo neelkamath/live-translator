@@ -7,14 +7,13 @@ import { ListeningNote } from './components/ListeningNote';
 import { TalkControls } from './components/TalkControls';
 import { Thread } from './components/Thread';
 import { TopBar } from './components/TopBar';
-import { downloadBackup } from './conversation/backup';
 import { allConversations, isListeningToBoth, speakingSide } from './conversation/reducer';
 import { otherSide, type Side } from './conversation/types';
 import { useConversation } from './conversation/useConversation';
 import { prepareTranslation } from './translation/translator';
 
 export const App = () => {
-  const { state, dispatch, deleteConversation, restoreBackup } = useConversation();
+  const { state, dispatch, deleteConversation } = useConversation();
   const { current, field, overlay } = state;
   const { langs } = current;
 
@@ -79,8 +78,6 @@ export const App = () => {
           currentId={current.id}
           onOpen={(id) => dispatch({ type: 'openConversation', id })}
           onDelete={deleteConversation}
-          onBackUp={() => downloadBackup(allConversations(state))}
-          onRestore={restoreBackup}
           onStartNew={() => dispatch({ type: 'startNew' })}
           onClose={() => dispatch({ type: 'closeOverlay' })}
         />
