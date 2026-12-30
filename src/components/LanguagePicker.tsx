@@ -30,7 +30,6 @@ export const LanguagePicker = ({ side, selected, onChoose, onClose }: Props) => 
             {t.cancel}
           </button>
         </div>
-        <p className={styles.worksOffline}>{t.worksOffline}</p>
         <div className={styles.languages}>
           {LANGS.map((lang) => {
             const download = downloads[lang];

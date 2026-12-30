@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6px;
+  padding: 0 6px 10px;
 }
 
 .title {
@@ -32,15 +32,6 @@
 .cancel {
   font-size: 16px;
   font-weight: 600;
-}
-
-.worksOffline {
-  flex: none;
-  margin: 0;
-  padding: 0 6px 12px;
-  color: var(--ink-muted);
-  font-size: 14px;
-  line-height: 1.3;
 }
 
 .languages {

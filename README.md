@@ -84,6 +84,7 @@ About the app's own speech recognition:
 
 - It is OpenAI's [Whisper](https://github.com/openai/whisper) in its "small" size, with [Silero VAD](https://github.com/snakers4/silero-vad) to notice when someone speaks, both running on [ONNX Runtime](https://onnxruntime.ai).
 - It adds punctuation, so questions are translated as questions.
+- With "Start", it writes down what it heard in both languages and goes by the one that fits better. Whisper also guesses the language, but that guess follows the speaker's accent: it takes Spanish with an English accent for English. The stronger the accent, the more often the side is still wrong.
 - It makes the most mistakes in Japanese, Chinese and Arabic, and the fewest in English, Spanish and German.
 - Text appears once someone pauses, not while they speak. A short sentence takes 2 to 3 seconds on a recent Mac. The longer someone speaks without a pause, the longer it takes, so after 10 seconds a breath is enough to end a message.
 - It takes up to 1 GB of memory, along with the translator. An old iPhone may not have that, and then Safari reloads the page.

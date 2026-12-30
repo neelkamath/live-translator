@@ -17,7 +17,6 @@ export interface Strings {
   /** Downloads a language ahead of time. */
   download: string;
   downloaded: string;
-  worksOffline: string;
   translationUnavailable: string;
   downloadingLanguage: string;
   translate: string;
@@ -60,7 +59,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: 'Choose your language',
     download: 'Download',
     downloaded: 'Downloaded',
-    worksOffline: 'Downloaded languages work without a connection',
     translationUnavailable: 'Translation isn’t available in this browser',
     downloadingLanguage: 'Downloading language…',
     translate: 'Translate',
@@ -100,7 +98,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: 'Elige tu idioma',
     download: 'Descargar',
     downloaded: 'Descargado',
-    worksOffline: 'Los idiomas descargados funcionan sin conexión',
     translationUnavailable: 'La traducción no está disponible en este navegador',
     downloadingLanguage: 'Descargando idioma…',
     translate: 'Traducir',
@@ -140,7 +137,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: 'Choisissez votre langue',
     download: 'Télécharger',
     downloaded: 'Téléchargée',
-    worksOffline: 'Les langues téléchargées fonctionnent sans connexion',
     translationUnavailable: 'La traduction n’est pas disponible dans ce navigateur',
     downloadingLanguage: 'Téléchargement de la langue…',
     translate: 'Traduire',
@@ -180,7 +176,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: 'Escolha seu idioma',
     download: 'Baixar',
     downloaded: 'Baixado',
-    worksOffline: 'Os idiomas baixados funcionam sem conexão',
     translationUnavailable: 'A tradução não está disponível neste navegador',
     downloadingLanguage: 'Baixando idioma…',
     translate: 'Traduzir',
@@ -220,7 +215,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: 'Sprache wählen',
     download: 'Herunterladen',
     downloaded: 'Heruntergeladen',
-    worksOffline: 'Heruntergeladene Sprachen funktionieren auch ohne Internet',
     translationUnavailable: 'Übersetzung ist in diesem Browser nicht verfügbar',
     downloadingLanguage: 'Sprache wird heruntergeladen…',
     translate: 'Übersetzen',
@@ -260,7 +254,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: 'Scegli la tua lingua',
     download: 'Scarica',
     downloaded: 'Scaricata',
-    worksOffline: 'Le lingue scaricate funzionano anche senza connessione',
     translationUnavailable: 'La traduzione non è disponibile in questo browser',
     downloadingLanguage: 'Download della lingua in corso…',
     translate: 'Traduci',
@@ -300,7 +293,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: '选择您的语言',
     download: '下载',
     downloaded: '已下载',
-    worksOffline: '已下载的语言无需联网即可使用',
     translationUnavailable: '此浏览器不支持翻译',
     downloadingLanguage: '正在下载语言包…',
     translate: '翻译',
@@ -340,7 +332,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: '言語を選択',
     download: 'ダウンロード',
     downloaded: 'ダウンロード済み',
-    worksOffline: 'ダウンロードした言語は、オフラインでも使えます',
     translationUnavailable: 'このブラウザーでは翻訳できません',
     downloadingLanguage: '言語をダウンロード中…',
     translate: '翻訳する',
@@ -380,7 +371,6 @@ export const STRINGS: Record<Lang, Strings> = {
     chooseLanguage: 'اختر لغتك',
     download: 'تنزيل',
     downloaded: 'تم التنزيل',
-    worksOffline: 'اللغات التي تم تنزيلها تعمل بدون اتصال بالإنترنت',
     translationUnavailable: 'الترجمة غير متاحة في هذا المتصفح',
     downloadingLanguage: 'جارٍ تنزيل اللغة…',
     translate: 'ترجمة',

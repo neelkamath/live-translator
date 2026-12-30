@@ -38,8 +38,13 @@ const PAUSE_MS = 1000;
 const LONG_MS = 10_000;
 /** People who don't even take a breath are interrupted. The model can't take more than 30 seconds. */
 const LONGEST_MS = 20_000;
-/** Less sure of the language than this, it may as well be the other one. */
-const SURE_OF_LANGUAGE = 0.9;
+/** Surer than this of both the language and the text, there is no need to try another language. */
+const CERTAIN = { chance: 0.99, confidence: -0.15 };
+/**
+ * How much the model's guess of the language counts, next to how well the text fits what was said.
+ * That is little, as it goes by the accent: Spanish from an English speaker sounds English to it.
+ */
+const GUESS_WEIGHT = 0.01;
 /** Noises can also be taken for a voice, and the model then makes something up. */
 const NOBODY = { noSpeech: 0.6, confidence: -1 };
 
@@ -91,16 +96,19 @@ const durationOf = (parts: unknown[]) => parts.length * VOICE_MS;
 const understand = async (audio: Float32Array, langs: Lang[]): Promise<Transcript[]> => {
   const { whisper } = await getModels();
   const heard = await whisper.hear(audio, langs);
-  const byChance = langs.map((lang, i) => ({ lang, chance: heard.chances[i] })).sort((a, b) => b.chance - a.chance);
-  const likely = byChance[0].chance < SURE_OF_LANGUAGE ? byChance : byChance.slice(0, 1);
+  const guesses = langs.map((lang, i) => ({ lang, chance: heard.chances[i] })).sort((a, b) => b.chance - a.chance);
 
-  const transcripts: Transcript[] = [];
-  for (const { lang } of likely) {
+  const attempts: (Transcript & { fit: number })[] = [];
+  for (const { lang, chance } of guesses) {
     const { text, confidence } = await whisper.transcribe(heard, lang);
     if (heard.noSpeech > NOBODY.noSpeech && confidence < NOBODY.confidence) return [];
-    if (text) transcripts.push({ lang, text: capitalize(text, lang) });
+    attempts.push({ lang, text, fit: confidence + GUESS_WEIGHT * Math.log(chance) });
+    if (chance > CERTAIN.chance && confidence > CERTAIN.confidence) break;
   }
-  return transcripts;
+  return attempts
+    .filter(({ text }) => text)
+    .sort((a, b) => b.fit - a.fit)
+    .map(({ lang, text }) => ({ lang, text: capitalize(text, lang) }));
 };
 
 class Session {
