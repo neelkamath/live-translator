@@ -1,5 +1,7 @@
 # Live Translator
 
+This worked except for some small bugs, but every time Claude fixed a bug, it'd make the whole app worse. I'm giving up on this project.
+
 A phone screen that two people share to talk across languages. Each side has its own language, color and controls.
 
 ## Why
